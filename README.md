@@ -9,6 +9,14 @@ Voice matters for payments: many people in Indonesia run small businesses from
 basic phones and shared devices. A number you can call — "check SP-1042" — is
 the most accessible payment interface there is.
 
+**Live demo (no phone needed):** https://setpay-voice-desk.vercel.app/ — type
+what you would say on the call; the page runs the same tested brain over
+`POST /simulate`. The TwiML a Twilio number will receive is live at
+`/voice`, and `/health` reports liveness. Status: the demo is live now; the
+callable phone number goes online once the Twilio trial account is activated
+(the Conversation Relay websocket runs from `server.mjs` on a long-lived
+host — see "Run it").
+
 ## What the agent does on a live call
 
 1. **Check status** — say a reference ("SP-1042"); the agent reads back amount,
@@ -55,9 +63,13 @@ over HTTP.
 
 ## Judging access
 
-Call the number in the Devpost submission, or use `/simulate`. Try:
-"check SP-1041" (settled), "check SP-1042" (pending), then
-"pay 30 to Dewi" → "yes" → call again and check the new reference.
+Use the live demo at https://setpay-voice-desk.vercel.app/ (or `POST /simulate`),
+and — once the number is activated — call the number in the Devpost submission.
+Try: "check SP-1041" (settled), "check SP-1042" (pending), then
+"pay 30 to Dewi" → "yes" → check the new reference. Note: the serverless demo
+ledger re-seeds on cold starts, so a created reference is checkable within the
+same warm session; the phone deployment (`server.mjs`) keeps a persistent
+ledger for judging.
 
 ## License
 
