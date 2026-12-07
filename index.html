@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetPay Voice Desk — live demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0b1020; color:#eef1ff; margin:0; padding:16px; max-width:760px; margin-inline:auto; }
+  h1 { font-size:23px; margin:0 0 4px; }
+  .sub { color:#9fb0e8; font-size:14px; line-height:1.5; }
+  .card { background:#141b36; border:1px solid #26315e; border-radius:12px; padding:14px; margin:12px 0; }
+  #log { white-space:pre-wrap; font-size:15px; line-height:1.55; min-height:110px; }
+  .you { color:#8fd0ff; }
+  input[type=text] { width:100%; box-sizing:border-box; padding:11px; border-radius:9px; border:1px solid #33428a; background:#0e1430; color:#fff; font-size:15px; }
+  button { padding:11px 18px; border-radius:9px; border:0; background:#3d6bff; color:#fff; font-size:15px; cursor:pointer; margin-top:8px; }
+  .chips button { background:#1b2450; border:1px solid #33428a; margin:4px 4px 0 0; font-size:13px; padding:7px 11px; }
+  code { background:#0e1430; padding:1px 5px; border-radius:5px; }
+  a { color:#8fd0ff; }
+</style>
+</head>
+<body>
+<h1>SetPay Voice Desk</h1>
+<p class="sub">A phone hotline for payment status and payment requests, built for the
+Twilio Voice AI Hackathon (Track 1) with Conversation Relay. This page runs the
+exact tested conversation brain over <code>POST /simulate</code> — type what you
+would say on the call. The live phone number goes online once the Twilio trial
+account is activated; the TwiML the number will use is already live at
+<a href="/voice">/voice</a>.</p>
+
+<div class="card"><div id="log">Hello, this is SetPay Voice Desk. I can check a payment or create a payment request by voice. How can I help?
+
+Try: “check SP-1042”, then “pay 30 to Dewi”, then “yes”.</div></div>
+
+<div class="card">
+  <input id="q" type="text" placeholder="e.g. check SP-1042">
+  <div class="chips">
+    <button data-q="check SP-1041">check SP-1041 (settled)</button>
+    <button data-q="check SP-1042">check SP-1042 (pending)</button>
+    <button data-q="pay 30 to Dewi">pay 30 to Dewi</button>
+    <button data-q="yes">yes</button>
+    <button data-q="check SP-9999">check SP-9999 (honest not-found)</button>
+  </div>
+  <button id="ask">Say it</button>
+</div>
+
+<p class="sub">Safety design: amounts are always read back for a spoken “yes” before
+anything is recorded, creating twice cannot double-create (idempotent), and unknown
+references get an honest “not found” — never an invented status. Demo ledger only;
+no real money moves here. Health: <a href="/health">/health</a>.</p>
+
+<script>
+let state = {};
+const log = document.getElementById("log");
+async function say(text) {
+  if (!text.trim()) return;
+  log.innerHTML += `\n\n<span class="you">You:</span> ${text}`;
+  const r = await fetch("/simulate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, state }) });
+  const out = await r.json();
+  state = out.state || {};
+  log.innerHTML += `\nDesk: ${out.reply}`;
+  log.scrollTop = log.scrollHeight;
+}
+document.getElementById("ask").onclick = () => { const v = document.getElementById("q").value; document.getElementById("q").value = ""; say(v); };
+document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("ask").click(); });
+document.querySelectorAll(".chips button").forEach((b) => (b.onclick = () => say(b.dataset.q)));
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "description": "SetPay Voice Desk \u2014 a phone hotline where callers check payment status and create payment requests by voice. Built for the Twilio Voice AI Hackathon (Track 1: The Voice AI Agent) with Conversation Relay.",
+  "name": "setpay-voice-desk",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/voice-desk.test.js"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
